@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wellbeing · design mock</title>
+<script>
+// theme before paint: stored choice, else system
+const d = localStorage.theme ? localStorage.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+document.documentElement.classList.toggle('dark', d)
+</script>
+<style>
+/* Tracker kits tokens (subset). Real app: paste tokens.css and load Geist via @fontsource. */
+:root{--background:#ebebea;--foreground:#1c1c1e;--card:#fafaf9;--raised:#f3f3f1;--primary:#b93a0e;--muted:#6b6b70;--secondary:#ececea;
+--border:rgb(28 28 30/.07);--section:rgb(28 28 30/.16);--input:rgb(28 28 30/.14);--hover:rgb(28 28 30/.09);--radius:.75rem;
+--float:0 0 0 1px rgb(0 0 0/.03),0 1px 2px rgb(0 0 0/.05),0 12px 28px -12px rgb(0 0 0/.16);
+--good:#059669;--blue:#2563a8;--amber:#a16207;--sage:#5c7a62;--bar:#c9c9c5}
+.dark{--background:#141416;--foreground:#ececea;--card:#1d1d20;--raised:#2c2c31;--primary:#e8673a;--muted:#9b9ba2;--secondary:#26262a;
+--border:rgb(236 236 234/.1);--section:rgb(236 236 234/.22);--input:rgb(236 236 234/.16);--hover:rgb(236 236 234/.14);
+--float:inset 0 1px 0 rgb(255 255 255/.04),0 1px 2px rgb(0 0 0/.5),0 14px 30px -12px rgb(0 0 0/.65);
+--good:#5cc47a;--blue:#6aa5e8;--amber:#d9a441;--sage:#7fae88;--bar:#3a3a40}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.5 "Geist Variable",Geist,ui-sans-serif,system-ui,"Noto Sans Thai",sans-serif;background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;overflow-x:clip}
+.mono{font-family:"Geist Mono Variable","Geist Mono",ui-monospace,monospace}
+.muted{color:var(--muted)}.xs{font-size:12px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid color-mix(in oklab,var(--foreground) 50%,transparent);outline-offset:2px}
+.shell{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;border-right:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:12px;height:40px;padding-left:6px;margin-bottom:8px;font-size:18px}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;font:500 14px "Geist Mono Variable",monospace;font-style:normal}
+.dark .logo i{color:#141416}
+.nav{display:flex;align-items:center;gap:10px;height:40px;padding-left:12px;border-radius:999px;color:var(--muted);transition:background-color .15s,color .15s;white-space:nowrap}
+.nav:hover{background:var(--hover);color:var(--foreground)}
+.nav.on{background:var(--foreground);color:var(--background)}
+.nav svg,.pill svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.bottom{margin-top:auto;display:grid;gap:4px}
+main{max-width:1400px;width:100%;min-width:0;margin:0 auto;padding:32px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:24px}
+h1{font-weight:400;font-size:36px;letter-spacing:-.025em;line-height:1.1;margin-right:auto}
+.pill{height:36px;border-radius:12px;border:1px solid var(--border);background:var(--card);box-shadow:var(--float);padding:0 12px;display:inline-flex;align-items:center;gap:8px;transition:background-color .15s}
+.pill:hover{background:var(--hover)}
+.pill.dark1{background:var(--foreground);color:var(--background);border-color:transparent}
+.pill.dark1:hover{background:color-mix(in oklab,var(--foreground) 90%,transparent)}
+.sync{display:inline-flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--good);display:inline-block}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.panel{box-shadow:var(--float);border:1px solid var(--section);background:var(--card);border-radius:16px;padding:20px;min-width:0}
+.panel h3{font-size:16px;font-weight:500}
+.panel .sub{font-size:12px;color:var(--muted)}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}
+.rise>.tile{height:100%}
+.tile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:144px;transition:background-color .15s;width:100%}
+.tile:hover{background:var(--hover)}
+.tile .n{font:400 48px/1 "Geist Mono Variable","Geist Mono",ui-monospace,monospace;letter-spacing:-.05em;margin-top:8px}
+.tile .n small{font-size:14px;letter-spacing:0;color:var(--muted);margin-left:6px}
+.tile .note{margin-top:auto;padding-top:8px;font-size:12px;color:var(--muted)}
+.up{color:var(--good)}
+.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+/* the one moment: dusk gradient from the Tracker kits language */
+.moment{background:linear-gradient(160deg,#0d1b45 0%,#1f4f9c 38%,#8fa9c9 66%,#f3b27a 100%);color:#fff;border:0;display:flex;flex-direction:column}
+.moment .big{font:400 72px/1 "Geist Mono Variable",monospace;letter-spacing:-.05em;margin-top:12px}
+.moment .big small{font-size:20px;letter-spacing:0;margin-left:6px;opacity:.85}
+.moment p{opacity:.9}
+.stages{display:flex;gap:2px;height:8px;margin-top:auto;padding-top:0}
+.stages span{border-radius:99px;height:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:12px;opacity:.95}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:6px}
+.seg{display:inline-flex;gap:2px;border:1px solid var(--border);border-radius:12px;padding:2px}
+.ph{flex-wrap:wrap}
+.seg button{white-space:nowrap;height:28px;padding:0 12px;border-radius:8px;color:var(--muted);font-size:13px;transition:background-color .15s}
+.seg button[aria-checked=true]{background:var(--foreground);color:var(--background)}
+.seg button:not([aria-checked=true]):hover{background:var(--hover)}
+svg text{font:11px "Geist Mono Variable",ui-monospace,monospace;fill:var(--muted)}
+.chart{width:100%;height:auto;display:block}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border:0}
+.ic{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;flex:none;background:color-mix(in oklab,var(--c) 16%,transparent);color:var(--c)}
+.ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.row b{font-weight:500;display:block}
+.row .r{margin-left:auto;text-align:right}
+.bar{height:8px;border-radius:99px;background:var(--secondary);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:99px;transform-origin:left}
+.zone{display:grid;grid-template-columns:96px 1fr 56px;gap:12px;align-items:center;padding:6px 0}
+.foot{margin-top:24px;border-top:1px solid color-mix(in oklab,var(--amber) 50%,transparent);padding-top:12px;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.foot svg{width:16px;height:16px;stroke:var(--amber);fill:none;stroke-width:1.5}
+.rise{animation:rise .28s ease-out both;animation-delay:calc(var(--i,0)*30ms)}
+.grow{transform-origin:left;animation:grow .7s cubic-bezier(.2,0,0,1) both;animation-delay:calc(var(--i,0)*60ms + .15s)}
+.growy{transform-box:fill-box;transform-origin:bottom;animation:growy .7s cubic-bezier(.2,0,0,1) both;animation-delay:calc(var(--i,0)*20ms + .15s)}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes growy{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.rise,.grow,.growy{animation:none}}
+.theme{position:relative;width:68px;justify-content:space-between;padding:0 10px;color:var(--muted)}
+.theme b{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:8px;background:var(--foreground);color:var(--background);display:grid;place-items:center;transition:transform .2s ease-out}
+.dark .theme b{transform:translateX(32px)}
+@media (max-width:1023px){
+ .shell{display:block}
+ aside{position:static;height:auto;flex-direction:row;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border);padding:12px}
+ .logo{margin:0;padding:0}.logo span:last-child,.nav span,.bottom{display:none}
+ .nav{padding:0;width:40px;justify-content:center;flex:none}
+ main{padding:16px}h1{font-size:30px}
+ .s3,.s4,.s5,.s7,.s8{grid-column:span 12}
+ .t2{grid-column:span 6}
+}
+@media (max-width:560px){.t2{grid-column:span 12}.zone{grid-template-columns:80px 1fr 48px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside aria-label="Sidebar">
+  <div class="logo"><i>W</i><span>Wellbeing</span></div>
+  <nav style="display:contents" aria-label="Views">
+    <button class="nav on" aria-current="page" title="Overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Overview</span></button>
+    <button class="nav" title="Activity"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg><span>Activity</span></button>
+    <button class="nav" title="Heart"><svg viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.500 3c-1.800 0-3 .5-4.500 2-1.500-1.500-2.700-2-4.500-2A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7Z"/></svg><span>Heart</span></button>
+    <button class="nav" title="Sleep"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Sleep</span></button>
+    <button class="nav" title="Workouts"><svg viewBox="0 0 24 24"><path d="M6.500 6.500 17.500 17.500M3 10l4-4M17 21l4-4M2 14l8 8M14 2l8 8"/></svg><span>Workouts</span></button>
+  </nav>
+  <div class="bottom">
+    <button class="nav" title="Data sources"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.700L21 8M21 3v5h-5"/></svg><span>Data sources</span></button>
+    <button class="nav" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.1a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1Z"/></svg><span>Settings</span></button>
+  </div>
+</aside>
+
+<main>
+<header>
+  <h1>Overview</h1>
+  <span class="pill sync" title="Last data received from Health Auto Export"><span class="dot"></span><span class="xs">Synced 07:42 · iPhone</span></span>
+  <button class="pill" title="Change range"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>2026/12/08 (Tue)</button>
+  <button class="pill theme" role="switch" aria-checked="false" aria-label="Dark mode" onclick="const d=document.documentElement.classList.toggle('dark');localStorage.theme=d?'dark':'light';this.setAttribute('aria-checked',d)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><b aria-hidden="true"></b>
+  </button>
+  <button class="pill dark1" title="Upload an Apple Health export"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Import export.zip</button>
+</header>
+
+<div class="grid">
+  <!-- KPI row: label, number, note that says what it compares to -->
+  <div class="s3 t2 rise" style="--i:0"><button class="panel tile" title="Steps today. Click to open Activity."><span class="muted">Steps today</span><span class="n">8,412</span><span class="note"><span class="up">↑ 6%</span> vs 7-day average (7,930)</span></button></div>
+  <div class="s3 t2 rise" style="--i:1"><button class="panel tile" title="Resting heart rate this morning. Click to open Heart."><span class="muted">Resting heart rate</span><span class="n">58<small>bpm</small></span><span class="note"><span class="up">↓ 2 bpm</span> vs 30-day average (60)</span></button></div>
+  <div class="s3 t2 rise" style="--i:2"><button class="panel tile" title="Overnight heart rate variability. Click to open Heart."><span class="muted">Heart rate variability</span><span class="n">46<small>ms</small></span><span class="note">↓ 4 ms vs 30-day average (50)</span></button></div>
+
+  <!-- the one moment on this screen -->
+  <div class="s3 t2 rise" style="--i:3"><section class="panel moment" style="height:100%">
+    <span style="opacity:.85">Sleep last night</span>
+    <div class="big">7:12<small>h</small></div>
+    <p class="xs" style="margin:8px 0 12px">23:18 to 06:46 · 48 min more than your 7-day average</p>
+    <div class="stages" role="img" aria-label="Deep 1h 24m, core 3h 40m, REM 1h 38m, awake 30m"><span style="flex:84;background:#fff"></span><span style="flex:220;background:rgb(255 255 255/.6)"></span><span style="flex:98;background:#f3b27a"></span><span style="flex:30;background:rgb(255 255 255/.25)"></span></div>
+    <div class="legend"><span><i style="background:#fff"></i>Deep 1:24</span><span><i style="background:rgb(255 255 255/.6)"></i>Core 3:40</span><span><i style="background:#f3b27a"></i>REM 1:38</span><span><i style="background:rgb(255 255 255/.25)"></i>Awake 0:30</span></div>
+  </section></div>
+
+  <!-- main chart, the biggest thing on the screen -->
+  <section class="panel s8 rise" style="--i:4">
+    <div class="ph"><div><h3>Steps</h3><p class="sub">Daily total, last 30 days · goal 8,000</p></div>
+      <div class="seg" role="radiogroup" aria-label="Range"><button role="radio" aria-checked="false">7 days</button><button role="radio" aria-checked="true">30 days</button><button role="radio" aria-checked="false">90 days</button></div></div>
+    <svg class="chart" viewBox="0 0 720 240" role="img" aria-label="Steps per day for the last 30 days; today 8,412"></svg>
+  </section>
+
+  <section class="panel s4 rise" style="--i:5">
+    <div class="ph"><div><h3>Heart rate today</h3><p class="sub">Range per hour, bpm</p></div></div>
+    <svg class="chart" viewBox="0 0 360 200" role="img" aria-label="Hourly heart rate range today, resting 58, peak 142 at 07:10"></svg>
+  </section>
+
+  <section class="panel s5 rise" style="--i:6">
+    <div class="ph"><div><h3>Workouts<span class="mono xs muted" style="margin-left:4px;font-weight:400">(4)</span></h3><p class="sub">Last 7 days</p></div></div>
+    <div>
+      <button class="row" style="width:100%;text-align:left"><span class="ic" style="--c:var(--primary)"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m5 22 4-9 3 3 3-5 4 3M9 13l-3-3 4-4 4 2"/></svg></span><span><b>Outdoor run</b><span class="xs muted">Mon 12/07 · 06:55</span></span><span class="r mono"><b style="font-weight:400">5.2 km</b><span class="xs muted">31:40 · 612 kcal</span></span></button>
+      <button class="row" style="width:100%;text-align:left"><span class="ic" style="--c:var(--blue)"><svg viewBox="0 0 24 24"><path d="M6.500 6.500 17.500 17.500M3 10l4-4M17 21l4-4"/></svg></span><span><b>Strength training</b><span class="xs muted">Sat 12/05 · 17:30</span></span><span class="r mono"><b style="font-weight:400">48:10</b><span class="xs muted">402 kcal</span></span></button>
+      <button class="row" style="width:100%;text-align:left"><span class="ic" style="--c:var(--sage)"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span><b>Walk</b><span class="xs muted">Fri 12/04 · 12:20</span></span><span class="r mono"><b style="font-weight:400">2.9 km</b><span class="xs muted">38:05 · 164 kcal</span></span></button>
+      <button class="row" style="width:100%;text-align:left"><span class="ic" style="--c:var(--primary)"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m5 22 4-9 3 3 3-5 4 3M9 13l-3-3 4-4 4 2"/></svg></span><span><b>Outdoor run</b><span class="xs muted">Wed 12/02 · 06:50</span></span><span class="r mono"><b style="font-weight:400">6.1 km</b><span class="xs muted">37:12 · 701 kcal</span></span></button>
+    </div>
+  </section>
+
+  <section class="panel s7 rise" style="--i:7">
+    <div class="ph"><div><h3>Heart rate zones this week</h3><p class="sub">Minutes in each zone, from workouts</p></div><span class="mono xs muted">142 min · 4 workouts</span></div>
+    <div id="zones"></div>
+  </section>
+</div>
+
+<p class="foot"><svg viewBox="0 0 24 24"><path d="M10.300 3.900 1.800 18a2 2 0 0 0 1.700 3h17a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0ZM12 9v4M12 17h.01"/></svg>Data comes from Apple Health through Health Auto Export. Last backup 2026/12/07 22:10</p>
+</main>
+</div>
+<script>
+// mock data only; real app reads daily rollups from the store
+const ns='http://www.w3.org/2000/svg'
+const el=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e}
+const steps=[6120,7340,8210,5980,9120,10240,4310,7710,8030,8640,7120,6890,9460,11020,5230,7480,8190,7860,8920,9340,6410,7020,8470,8110,7650,9880,5710,7480,8230,8412]
+{const s=document.querySelector('[aria-label^="Steps per day"]'),W=720,H=240,L=40,B=24,max=12000,bw=(W-L)/steps.length,y=v=>H-B-(v/max)*(H-B-8)
+ for(const v of [0,4000,8000,12000]){el('line',{x1:L,x2:W,y1:y(v),y2:y(v),stroke:'var(--border)'},s);el('text',{x:L-8,y:y(v)+4,'text-anchor':'end'},s).textContent=v?v/1000+'k':'0'}
+ el('line',{x1:L,x2:W,y1:y(8000),y2:y(8000),stroke:'var(--muted)','stroke-dasharray':'3 4'},s)
+ steps.forEach((v,i)=>{const last=i===steps.length-1;el('rect',{x:L+i*bw+2,y:y(v),width:bw-4,height:H-B-y(v),rx:3,fill:last?'var(--primary)':'var(--bar)',class:'growy',style:'--i:'+i},s)})
+ el('text',{x:L,y:H-6},s).textContent='11/09';el('text',{x:W,y:H-6,'text-anchor':'end'},s).textContent='12/08'
+ const t=el('text',{x:W-bw/2,y:y(8412)-8,'text-anchor':'end'},s);t.textContent='8,412';t.style.fill='var(--foreground)'}
+{const s=document.querySelector('[aria-label^="Hourly heart"]'),W=360,H=200,L=32,B=22,lo=40,hi=160,y=v=>H-B-((v-lo)/(hi-lo))*(H-B-8)
+ for(const v of [60,100,140]){el('line',{x1:L,x2:W,y1:y(v),y2:y(v),stroke:'var(--border)'},s);el('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},s).textContent=v}
+ const mins=[56,54,53,53,54,58,92,76,70,66,72,68,74,70,66,64,78,70,68,64,62,60,58,56],maxs=[64,60,58,58,62,70,142,98,88,80,96,84,102,90,80,76,110,92,84,78,72,70,66,62],bw=(W-L)/24
+ mins.forEach((m,i)=>el('rect',{x:L+i*bw+1.5,y:y(maxs[i]),width:bw-3,height:y(m)-y(maxs[i]),rx:2,fill:i===7-1?'var(--primary)':'var(--bar)'},s))
+ for(const [h,l] of [[0,'00'],[6,'06'],[12,'12'],[18,'18']])el('text',{x:L+h*bw,y:H-6},s).textContent=l}
+{const z=[['Peak','12',96,'var(--primary)'],['Cardio','38',70,'var(--bar)'],['Aerobic','61',40,'var(--bar)'],['Easy','31',22,'var(--bar)']]
+ document.getElementById('zones').innerHTML=z.map(([n,m,p,c],i)=>`<div class="zone"><span>${n}</span><div class="bar"><span class="grow" style="--i:${i};width:${Math.round(m/61*100)}%;background:${c}"></span></div><span class="mono xs muted" style="text-align:right">${m} min</span></div>`).join('')}
+</script>
+</body>
+</html>
